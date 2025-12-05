@@ -10,7 +10,8 @@ def read_list_from_file(filename: Path) -> list[str]:
     turns: list[str] = []
 
     with filename.open() as f:
-        turns.append(f.readline())
+        for line in f:
+            turns.append(line)
 
     return turns
 
