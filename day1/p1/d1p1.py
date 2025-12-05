@@ -5,8 +5,6 @@ from typing import Annotated
 import typer
 from rich import print
 
-dial_position_counter: Counter = Counter()
-
 
 def read_list_from_file(filename: Path) -> list[str]:
     turns: list[str] = []
@@ -30,10 +28,11 @@ def rotate(dial_position: int, direction: str, degree: int) -> int:
             return dial_position
 
     # Overflow the dial, if required
-    if dial_position > 99:
-        dial_position = dial_position - 100
-    elif dial_position < 0:
-        dial_position = dial_position + 100
+    while not 0 <= dial_position < 100:
+        if dial_position > 99:
+            dial_position = dial_position - 100
+        elif dial_position < 0:
+            dial_position = dial_position + 100
 
     return dial_position
 
@@ -44,27 +43,32 @@ app: typer.Typer = typer.Typer(context_settings={"help_option_names": ["-h", "--
 @app.command()
 def main(
     input_file: Annotated[
-        Path | None, typer.Argument(help="Input file with turn instructions")
-    ] = None,
+        Path, typer.Argument(help="Input file with turn instructions")
+    ],
     dial_position: Annotated[
         int, typer.Option("-p", "--position", help="Initial dial position")
     ] = 50,
 ) -> None:
-    if input_file and input_file.exists():
-        turns: list[str] = read_list_from_file(input_file)
-    else:
-        turns = [
-            "L68",
-            "L30",
-            "R48",
-            "L5",
-            "R60",
-            "L55",
-            "L1",
-            "L99",
-            "R14",
-            "L82",
-        ]
+    turns: list[str] = read_list_from_file(input_file)
+    """
+    turns = [
+        "L68",
+        "L30",
+        "R48",
+        "L5",
+        "R60",
+        "L55",
+        "L1",
+        "L99",
+        "R14",
+        "L82",
+    ]
+    """
+
+    print()
+    print(f"Initial dial position: {dial_position}")
+    print()
+    dial_position_counter: Counter = Counter()
 
     for turn in turns:
         direction, degree = turn[:1], turn[1:]
@@ -84,4 +88,4 @@ def main(
 
 
 if __name__ == "__main__":
-    main()
+    app()
